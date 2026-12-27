@@ -166,6 +166,7 @@ export function Dashboard() {
         <label className="btn">Add road videos<input type="file" accept="video/*" multiple onChange={addAll} /></label>
         <button type="button" className="btn btn-ghost" onClick={() => NAMES.forEach((_, i) => use(i, SAMPLES[i]))}>Try the sample road videos</button>
         <a className="btn btn-ghost" href="/dashboard/junction">One camera, four roads</a>
+        <a className="btn btn-ghost" href="/dashboard/signals">Live signals</a>
       </div>
       <ModelStatus ready={ready} part={part} failed={failed} />
       <div className="roads">
