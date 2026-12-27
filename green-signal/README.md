@@ -4,7 +4,7 @@ Traffic lights that look at the road before they change. Built for mixed traffic
 
 ## Run it
 
-This folder is the backend. The website is in [`../landing`](../landing).
+The website is in [`../landing`](../landing). It runs a copy of the model and the signal rules in the browser, so it does not need this backend. The backend does the same job over HTTP.
 
 You need [Node.js](https://nodejs.org) 20 or newer. Nothing else to install.
 

@@ -8,12 +8,15 @@ npm run dev     # http://localhost:4300
 npm test        # simulation tests
 ```
 
-"Check live" opens `/dashboard`, which needs the backend: also run `npm start` in `../green-signal`. Set `BACKEND_URL` if it runs elsewhere.
+"Check live" opens `/dashboard`. It finds the vehicles in your browser, so it needs no backend. The first visit downloads about 50 MB.
+
+To put it online on Vercel, set Root Directory to `landing` and Framework Preset to Next.js.
 
 | Folder | Holds |
 | --- | --- |
 | `app/dashboard/` | The live dashboard for the four road videos |
 | `app/dashboard/junction/` | One camera over a four-way junction, with a signal for each road |
+| `public/yolo/`, `lib/signal/` | The vehicle finder and the signal rules, copied from `../green-signal`. Copy them again after a change there; `npm test` checks this. |
 | `sim/` | Traffic, signals and the ambulance, in plain TypeScript |
 | `components/scene/` | The 3D city, camera and picking |
 | `components/ui/`, `components/sections/` | Controls, info cards and page text |

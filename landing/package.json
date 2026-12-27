@@ -6,7 +6,7 @@
     "dev": "next dev -p 4300",
     "build": "next build",
     "start": "next start -p 4300",
-    "test": "node --experimental-strip-types --test test/sim.test.ts"
+    "test": "node --experimental-strip-types --test test/sim.test.ts test/yolo.test.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

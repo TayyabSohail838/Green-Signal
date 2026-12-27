@@ -10,6 +10,7 @@
   .dash label.btn { position: relative; }
   .dash label.btn input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .dash label.btn:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .loading { margin-top: 16px; font-weight: 600; color: var(--ink); }
   .problem { margin-top: 16px; font-weight: 600; color: var(--red); }
   .roads { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-block: 28px 40px; }
   .road { padding: 16px; min-width: 0; }
