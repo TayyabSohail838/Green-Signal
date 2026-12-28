@@ -27,4 +27,4 @@ The junction video is [Junction with busy traffic](https://mixkit.co/free-stock-
 The figures on the page come from this simulation, not from real roads.
 `design.md` describes an earlier neon look; the art style was changed to a flat illustration.
 
-On the live signals page, Road A is the [Lahore queue](https://www.pexels.com/video/lahore-roads-traffic-17814090/) (Pexels licence) and Road B is cut from [Mixkit clip 57](https://mixkit.co/free-stock-video/57/) (Mixkit free licence), slowed down. The waiting areas and the times of each part are measured by hand.
+On the live signals page, Road A is the [Lahore queue](https://www.pexels.com/video/lahore-roads-traffic-17814090/) (Pexels licence) and Road B is cut from [Mixkit clip 57](https://mixkit.co/free-stock-video/57/) (Mixkit free licence), slowed down. The waiting areas and the times of each part are measured by hand. This page divides 38 seconds of green between the two roads by how much road the waiting vehicles fill (`share` in `junction.mjs`), so each gets 8 to 30 seconds.

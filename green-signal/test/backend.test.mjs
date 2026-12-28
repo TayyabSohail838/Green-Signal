@@ -41,3 +41,13 @@ test('the backend takes a picture and answers with what it saw', async () => {
     const one = await (await whole('50,50,0,50,50,0,100,50,50,100')).json(); assert.ok(one.state.roads.every((r) => r.live));
   } finally { server.close(); }
 });
+
+test('sharing the green time gives a busy road more and a quiet road less, one turn each', () => {
+  const j = createJunction({ share: 38 }), opened = [];
+  const look = (t) => { j.see(0, { car: 5, motorbike: 6, rickshaw: 1 }, t); j.see(1, { car: 2 }, t); };
+  look(0); look(1);
+  for (let t = 1; t < 100; t += 0.5) { look(t); const s = j.state(t); if (s.log.length && s.phase === 'green' && opened.at(-1)?.at !== s.log.length) opened.push({ at: s.log.length, road: s.road, green: s.log[0].green }); }
+  assert.deepEqual(opened.slice(0, 3).map((o) => o.road), [0, 1, 0]);
+  assert.ok(opened[0].green >= 28 && opened[0].green <= 30, `busy road got ${opened[0].green} s`);
+  assert.ok(opened[1].green >= 8 && opened[1].green <= 10, `quiet road got ${opened[1].green} s`);
+});

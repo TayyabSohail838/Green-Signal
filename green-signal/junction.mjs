@@ -17,7 +17,11 @@ export function roadAt(x, y, [cx, cy], corners) {
   return -1;
 }
 
-export function createJunction() {
+/**
+ * share: seconds of green to divide between the waiting roads by how much road their vehicles fill, 8 seconds or more each.
+ * Each waiting road then gets one turn. Without it, each road gets the time that its own queue needs.
+ */
+export function createJunction({ share = 0 } = {}) {
   const roads = NAMES.map(() => null), log = [];
   let road = null, phase = 'red', until = 0, since = 0;
   const live = (i, now) => roads[i] !== null && now - roads[i].seenAt <= STALE;
@@ -25,17 +29,22 @@ export function createJunction() {
   const urgent = (i, now) => live(i, now) && roads[i].ambulance.filter(Boolean).length >= 2;
   // The middle of the last 3 looks, so one missed vehicle does not change the light.
   const area = (i) => { const a = [...(roads[i]?.recent ?? [])].sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : 0; };
+  const need = (i, now) => {
+    if (!share || !area(i)) return greenForArea(area(i));
+    const all = [0, 1, 2, 3].reduce((sum, j) => sum + (live(j, now) ? area(j) : 0), 0) || area(i);
+    return Math.min(share - 8, Math.max(8, Math.round((share * area(i)) / all)));
+  };
 
   function choose(now) {
     const on = [0, 1, 2, 3].filter((i) => live(i, now));
     if (!on.length) { road = null; phase = 'red'; return; }
-    const red = (i) => now - roads[i].redSince, need = (i) => greenForArea(area(i));
-    const late = on.filter((i) => i !== road && red(i) >= RULES.maxWait + (need(i) ? 0 : 15)).sort((a, b) => red(b) - red(a));
+    const red = (i) => now - roads[i].redSince, others = on.filter((i) => i !== road && area(i)), next = share && others.length ? others : on;
+    const late = on.filter((i) => i !== road && red(i) >= RULES.maxWait + (area(i) ? 0 : 15)).sort((a, b) => red(b) - red(a));
     const hurry = on.find((i) => urgent(i, now));
     let best = hurry ?? late[0], why = hurry === undefined ? 'late' : 'ambulance';
-    if (best === undefined) { let top = 0; why = 'most'; for (const i of on) { const score = need(i) && need(i) + red(i) * 0.45; if (score > top) { top = score; best = i; } } }
+    if (best === undefined) { let top = 0; why = share ? 'share' : 'most'; for (const i of next) { const score = need(i, now) && need(i, now) + red(i) * 0.45; if (score > top) { top = score; best = i; } } }
     if (best === undefined) { best = on.find((i) => i > (road ?? -1)) ?? on[0]; why = 'empty'; }
-    road = best; phase = 'green'; since = now; until = now + Math.max(RULES.minGreen, need(best));
+    road = best; phase = 'green'; since = now; until = now + Math.max(RULES.minGreen, need(best, now));
     log.unshift({ road, why, green: Math.round(until - now), counts: roads[road].counts }); log.length = Math.min(log.length, 6);
   }
 
@@ -67,7 +76,7 @@ export function createJunction() {
       return {
         road, phase, left: road === null ? 0 : Math.max(0, Math.ceil(until - now)), log,
         roads: NAMES.map((name, i) => ({
-          name, live: live(i, now), counts: roads[i]?.counts ?? {}, area: Math.round(area(i)), green: greenForArea(area(i)),
+          name, live: live(i, now), counts: roads[i]?.counts ?? {}, area: Math.round(area(i)), green: need(i, now),
           light: road === i ? phase : 'red',
         })),
       };

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { startDetector, type Box } from '../../../lib/detector.ts';
 import { createJunction } from '../../../lib/signal/junction.mjs';
-import { count, list, ModelStatus, now, WHY, type State } from '../Dashboard.tsx';
+import { count, list, ModelStatus, now, WHY, type Counts, type State } from '../Dashboard.tsx';
 
 // wait: loops while the signal is red. go: plays on green. gather: plays once, then the next part follows. rate: playing speed.
 type Part = { kind: 'wait' | 'go' | 'gather'; from: number; to: number; rate?: number };
@@ -19,6 +19,9 @@ const ROADS: Road[] = [
 ];
 const COLOUR = { red: '#ff4a3d', yellow: '#ffc23d', green: '#2fd07c' };
 const FADE = 350;
+const SHARE = 38; // Seconds of green that the two roads share by their traffic: 8 to 30 each.
+const total = (c: Counts) => Object.values(c).reduce((a, b) => a + b, 0);
+const waiting = (c: Counts) => { const n = total(c); return `${n} ${n === 1 ? 'vehicle' : 'vehicles'} waiting`; };
 
 const inside = (x: number, y: number, zone: [number, number][]) => zone.reduce((odd, [ax, ay], i) => {
   const [bx, by] = zone[(i + 1) % zone.length];
@@ -97,7 +100,7 @@ export function Signals() {
     let alive = true;
     const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
     const players = ROADS.map((r, i) => new Player(r, videos.current[i]!, canvases.current[i]!));
-    const lights = createJunction();
+    const lights = createJunction({ share: SHARE });
     const finder = startDetector((p) => { if (alive) setPart(p); });
     const looks = ROADS.map(() => 0);
     let current: State | null = null;
@@ -131,9 +134,9 @@ export function Signals() {
         try {
           const all = (await finder.detect(g.getImageData(0, 0, size, size).data)).map((b) => ({ ...b, x: b.x / r, y: b.y / r, w: b.w / r, h: b.h / r }));
           if (!alive) return;
-          const waiting = all.filter((b) => inside((b.x + b.w / 2) / 960, (b.y + b.h / 2) / 540, p.road.zone));
-          lights.see(i, count(waiting), now());
-          if (p.part === from && p.kind === 'wait') p.boxes = waiting; // Moving vehicles have left their box by the time the model answers.
+          const queue = all.filter((b) => inside((b.x + b.w / 2) / 960, (b.y + b.h / 2) / 540, p.road.zone));
+          lights.see(i, count(queue), now());
+          if (p.part === from && p.kind === 'wait') p.boxes = queue; // Moving vehicles have left their box by the time the model answers.
           looks[i]++;
           setSeen((n) => n + 1);
           setFailed(false);
@@ -150,7 +153,7 @@ export function Signals() {
   const headline = !on ? 'Both signals are red.'
     : road === null ? (seen ? 'Counting the vehicles on each road.' : 'Looking for vehicles.')
     : state!.phase === 'green' && !state!.roads[1 - road].area && !list(state!.roads[1 - road].counts) ? `${ROADS[1 - road].name} is empty, so ${ROADS[road].name} stays green.`
-    : state!.phase === 'green' ? `${ROADS[road].name} opens: ${top && list(top.counts) ? list(top.counts) : 'no vehicles'} waiting.`
+    : state!.phase === 'green' ? `${ROADS[road].name} opens for ${top!.green} seconds: ${waiting(top!.counts)}.`
     : state!.phase === 'yellow' ? `${ROADS[road].name} is closing.` : 'Both red. Choosing the next road.';
 
   return (
@@ -169,6 +172,7 @@ export function Signals() {
         {ROADS.map((r, i) => {
           const s = state?.roads[i];
           const light = s?.light ?? 'red';
+          const green = state && road === i ? state.log[0].green : s?.green ?? 0; // The open road keeps the time it was given.
           return (
             <article key={r.name} className="road glass" data-light={light}>
               <div className="screen">
@@ -180,8 +184,9 @@ export function Signals() {
               </div>
               <div className="need">
                 <span>{r.name}</span>
-                <span className="bar"><b style={{ width: `${Math.min(100, ((s?.area ?? 0) / 220) * 100)}%` }} /></span>
-                <span>{s ? `${list(s.counts) || 'No vehicles'}` : 'Not checked yet'}</span>
+                <span>{s ? list(s.counts) || 'No vehicles' : 'Not checked yet'}</span>
+                <span className="bar"><b style={{ width: `${(green / (SHARE - 8)) * 100}%` }} /></span>
+                <strong>{green} s green</strong>
               </div>
             </article>
           );
@@ -190,10 +195,10 @@ export function Signals() {
       <h2 className="picks">What the AI decided</h2>
       <ul className="log">
         {state?.log.length ? state.log.slice(0, 2).map((e, n) => (
-          <li key={state.log.length - n}>{ROADS[e.road].name} opened for {e.green} seconds: {list(e.counts) || 'no vehicles'}, {WHY[e.why]}.</li>
+          <li key={state.log.length - n}>{ROADS[e.road].name}, {e.green} seconds: {list(e.counts) || 'no vehicles'}. {e.why === 'share' ? (e.green > SHARE / 2 ? 'More traffic, more time.' : 'Less traffic, less time.') : `Why: ${WHY[e.why]}.`}</li>
         )) : <li>Nothing yet.</li>}
       </ul>
-      <p className="small">Recorded road clips (Road A: Lahore, Pexels. Road B: Mixkit. Free licences). The AI counts the vehicles behind the line and picks the signal. Each clip then moves on when its signal here turns green.</p>
+      <p className="small">Recorded road clips (Road A: Lahore, Pexels. Road B: Mixkit. Free licences). The AI counts the waiting vehicles and shares the green time by how much road they fill, 8 to 30 seconds each. Each clip then moves on when its signal here turns green.</p>
     </main>
   );
 }

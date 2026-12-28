@@ -11,8 +11,10 @@
   .post i:nth-child(1) { background: #ff4a3d; } .post i:nth-child(2) { background: #ffc23d; } .post i:nth-child(3) { background: #2fd07c; }
   .post i.on { opacity: 1; }
   .post i:nth-child(1).on { box-shadow: 0 0 22px #ff4a3d; } .post i:nth-child(2).on { box-shadow: 0 0 22px #ffc23d; } .post i:nth-child(3).on { box-shadow: 0 0 22px #2fd07c; }
-  .need { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; margin-top: 12px; color: var(--ink); font: 600 19px var(--f-head); }
-  .need .bar { height: 18px; border: 2px solid var(--ink); border-radius: 5px; overflow: hidden; }
+  .need { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 12px; color: var(--ink); font: 600 19px var(--f-head); }
+  .need span:nth-child(2) { flex: 1; text-align: right; font-size: 16px; }
+  .need strong { width: 116px; text-align: right; font: 700 24px var(--f-head); }
+  .need .bar { flex: 1 0 calc(100% - 128px); box-sizing: border-box; height: 18px; border: 2px solid var(--ink); border-radius: 5px; overflow: hidden; }
   .need .bar b { display: block; height: 100%; background: var(--fill); transition: width 0.5s; }
   [data-light='green'] .need .bar b { background: var(--green); }
   .picks { margin-top: 14px; }

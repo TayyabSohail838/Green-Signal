@@ -7,7 +7,7 @@ const NAMES = ['School road', 'Market road', 'Main road', 'Canal road'];
 // One real road video from Pakistan for each road.
 const SAMPLES = ['/lahore-crossing.mp4', '/lahore-queue.mp4', '/islamabad.mp4', '/karachi.mp4'];
 const NAME: Record<string, [string, string]> = { car: ['car', 'cars'], motorbike: ['motorbike', 'motorbikes'], rickshaw: ['rickshaw', 'rickshaws'], qingqi: ['qingqi', 'qingqis'], bus: ['bus', 'buses'], truck: ['truck', 'trucks'], bicycle: ['bicycle', 'bicycles'], donkey_cart: ['donkey cart', 'donkey carts'], ambulance: ['ambulance', 'ambulances'] };
-export const WHY: Record<string, string> = { most: 'most vehicles and longest wait', late: 'it had waited too long', empty: 'no vehicles seen', ambulance: 'an ambulance goes first' };
+export const WHY: Record<string, string> = { most: 'most vehicles and longest wait', late: 'it had waited too long', empty: 'no vehicles seen', share: 'its share of the green time', ambulance: 'an ambulance goes first' };
 
 export type Counts = Record<string, number>;
 type Light = 'red' | 'yellow' | 'green';
